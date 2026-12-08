@@ -1,44 +1,177 @@
+[English](https://github.com/mist-rill/dsh-remote-dshgo/blob/main/README.en.md) · **中文**
+
 # @mist-rill/dsh-remote-dshgo
 
-> **dsh-remote 的 dsh-Go 适配分支** —— 在 flymysql 的 [dsh-remote](https://github.com/flymysql/dsh-remote)（MIT）基础上，额外提供了 **dsh-Go App 原生界面**：手机端 4 个面板（SSH 远程 / 主机 / 当前主机 / 远程目录）+ 输入框状态条，可在 App 里添加主机、测试连接、浏览远程目录。Web 半侧与上游完全一致，未作改动。改动声明见 [DSHGO.md](./DSHGO.md)。
+> **dsh-Go 原生版**：手机 App 里 4 个面板 + 1 条状态条，**21 个 `rw_*` 工具全部带原生工具卡**。
+> 面板与卡片说明、逐条改动声明见 [DSHGO.md](./DSHGO.md)。Web 半侧与上游一致，未作改动。
+>
+> 本包是 [flymysql/dsh-remote](https://github.com/flymysql/dsh-remote)（MIT，Copyright © flymysql）的
+> fork，按 MIT 要求保留原 `LICENSE` 与版权声明。
+
+[![npm version](https://img.shields.io/npm/v/@mist-rill/dsh-remote-dshgo)](https://www.npmjs.com/package/@mist-rill/dsh-remote-dshgo)
+[![downloads](https://img.shields.io/npm/dw/@mist-rill/dsh-remote-dshgo)](https://www.npmjs.com/package/@mist-rill/dsh-remote-dshgo)
+[![license](https://img.shields.io/github/license/mist-rill/dsh-remote-dshgo)](https://github.com/mist-rill/dsh-remote-dshgo/blob/main/LICENSE)
+[![dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-7a3ef3)](https://github.com/topics/dsh-plugin)
+
+fork 维护：[mist-rill](https://github.com/mist-rill) · 上游：[flymysql/dsh-remote](https://github.com/flymysql/dsh-remote)（[主页](https://flymysql.github.io/dsh-remote/) · [讨论区](https://github.com/flymysql/dsh-remote/discussions)）
+
+## 这个 fork 多了什么
+
+| 能力 | 上游 1.5.0 | 本包 1.6.0-dshgo.1 |
+| --- | --- | --- |
+| App 原生面板 | — | 4 个（主机 / 当前主机 / 单机详情 / 远程目录浏览） |
+| Composer 状态条 | — | 1 条（连接状态 + 当前主机 + 平台） |
+| `rw_*` 工具原生卡片 | — | 21 个工具全挂 `meta["dsh-go/view"]` |
+| Web 半侧 | 完整 | 与上游一致，一行未改 |
+
+工具卡用最稳的 v1 组件绘制（工具卡没有 `caps`、没有 v2），并且全部经降级包装：卡片 builder
+抛错、返回空、超过 8 KiB 都退化成 App 的通用工具行，**绝不让工具调用本身失败**。
 
 ## 安装
 
 ```bash
-# 已发布到 npm（推荐）
 dsh plugin --profile web add @mist-rill/dsh-remote-dshgo
-
-# 或从 GitHub Release 直装
-dsh plugin --profile web add https://github.com/mist-rill/dsh-remote-dshgo/releases/download/v1.5.0-dshgo.1/dsh-remote-1.5.0-dshgo.1.tgz
 ```
 
-安装或升级后，重启 DSH 引擎并刷新页面 / 重启 App。
+装完重启 DSH Web 并刷新页面；手机 App 侧的面板与卡片随宿主重启生效。
 
-## dsh-Go App 里长什么样
+不想用原生层（只在 Web/Desktop 用）：
 
-| 面板 | 位置 | 作用 |
-| --- | --- | --- |
-| SSH 远程 | 新会话页签 / 功能面板 / 状态条 | 当前连接状态、连接 / 断开、测试连接 |
-| 主机 | 功能面板 | 主机列表，添加 / 删除 / 设为当前 |
-| 当前主机 | 功能面板 | 编辑端口、用户名、私钥路径、SSH 配置开关 |
-| 远程目录 | 功能面板 | 连接后浏览远端文件树 |
+```yaml
+dsh-remote:
+  native: false
+```
 
-> 注意：dsh-Go 协议禁止插件收集密码（"No password mode"），原生面板没有密码框。
-> 密码请在 Web 端 dsh-remote 面板里保存（或用私钥 / `~/.ssh/config`）。
-
-## Web 端功能（与上游一致）
+## 上游内容
 
 在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 中，把 SSH 主机变成日常开发工作区：管理多主机项目，浏览和编辑远程文件、递归搜索文件与内容、使用终端、查看 Git 差异、建立本地/反向端口隧道；让 Agent 在所属远程工作区中读写文件、执行命令、构建和测试。多个工作区可独立并行。
 
-Web 端配置入口：**设置 → 远程工作区**，可直接保存主机凭据（密码在这里填）；写在 `~/.ssh/config` 里的 Host 也会自动出现在主机列表。
+可按习惯使用普通布局，或切换 **IDE 三栏布局**，并排查看远程文件、编辑器与原生 Agent 会话；切换时保留任务和未保存编辑。
 
-完整工具与配置参考见上游文档：[flymysql/dsh-remote](https://github.com/flymysql/dsh-remote#readme)。
+![dsh-remote —— 远程项目，完整上下文](https://raw.githubusercontent.com/flymysql/dsh-remote/main/docs/shots/workspace-overview.png)
 
-## 与上游的差异（MIT 二改声明）
+<img src="https://raw.githubusercontent.com/flymysql/dsh-remote/main/docs/shots/workbench-ide.png" alt="DSH 远程工作区 IDE 模式：远程文件树、代码编辑器和原生 Agent 会话三栏" width="1200"/>
 
-- 新增 `lib/native.js`、`lib/native-views.js`、`DSHGO.md`；
-- `lib/main.js` 增加 `native` 配置项与原生层懒加载；
-- `package.json` 增加顶层 `dshGo` 清单与 `engines.dsh`；
-- 其余与上游 1.5.0 一致。上游版权与 LICENSE 完整保留，感谢 [@flymysql](https://github.com/flymysql)。
+[上游 1.5.0 更新说明](https://github.com/flymysql/dsh-remote/blob/main/docs/release/1.5.0.md)：Web 隧道断链自愈、下载到浏览器所在机器、高 RTT 提速 6 倍、堡垒机终端纯登录模式。
 
-[MIT](./LICENSE) © flymysql（上游）· mist-rill（dsh-Go 适配）
+
+## 3 步开始
+
+1. **配置主机**：设置 → 远程工作区，编辑 SSH 配置或保存主机凭据；直接写在 `~/.ssh/config` 里的 Host 会出现在主机列表中，点该行的「…」菜单 →「编辑」即可保存成机器并填写登录密码（保存前后入口都是同一个「…」菜单）。打开设置会自动检查连通性，无需手动“连接”。
+2. **创建工作区**：添加工作区 → 远程，选择主机与目录。每个工作区独立绑定主机，设置页不选目录或“当前远程机”。
+3. **开始开发**：打开工作区文件或切换 IDE 模式，文件打开即可编辑并显示语法高亮，在远端搜索、运行命令并与 Agent 协作。
+
+<img src="https://raw.githubusercontent.com/flymysql/dsh-remote/main/docs/shots/workspace-picker-browse.png" alt="选择远程目录：固定路径与确认栏，目录列表占据弹窗主要区域" width="720"/>
+
+## 本地工作区也能用
+
+打开普通本地项目后，点击 **IDE 模式** 或 **工作区文件**，即可使用同一套文件树、高亮编辑、递归搜索、Git 差异与本地终端。无需配置 SSH；Agent 继续使用宿主原生文件和命令工具，多个本地、远程项目可并行工作。
+
+<img src="https://raw.githubusercontent.com/flymysql/dsh-remote/main/docs/shots/workbench-local.png" alt="本地工作区：文件搜索、高亮编辑和原生 Agent 会话，Agent 已实际完成本地构建" width="1200"/>
+
+## 日常开发
+
+### 搜索远端文件与内容
+
+文件、目录和内容递归搜索，无需先展开目录或同步镜像。默认界面只显示搜索范围与进度摘要；按需展开搜索选项、扫描详情，支持大小写、忽略项、停止与重试。点击结果进入目录或文件对应行。
+
+<img src="https://raw.githubusercontent.com/flymysql/dsh-remote/main/docs/shots/workbench-search-results.png" alt="简洁远程搜索：名称搜索结果包含嵌套目录与文件" width="675"/>
+
+### 查看远端 Git 改动
+
+分别查看工作区和已暂存 diff，筛选文件，点击改动行定位源码。面板只读，不提交或修改暂存区。
+
+<img src="https://raw.githubusercontent.com/flymysql/dsh-remote/main/docs/shots/workbench-git.png" alt="远端 Git 工作区与已暂存改动、文件列表和源码 diff" width="675"/>
+
+### 在远端运行终端
+
+终端进入当前会话的远程目录；像素鱼欢迎图后接真实 SSH shell。已保存凭据可自动应答，支持多终端并行。
+
+<img src="https://raw.githubusercontent.com/flymysql/dsh-remote/main/docs/shots/workbench-terminal.png" alt="DSH 远程终端：像素鱼欢迎图与实际 SSH 命令输出" width="1000"/>
+
+### 端口转发（SSH 隧道）
+
+谁要发起访问，就在谁那边开监听口：监听口开在本机是本地转发（`ssh -L`），开在远端是远程转发（`ssh -R`）。可同时运行多条；添加转发时可以选择「主机」，每条转发只属于一台机器——给还没连接的主机也能先存下转发，连上后再启动。每条转发都可以点「编辑」调整方向、端口、目标或所属主机，运行中的会先停止、保存后按新配置重新启动。每行能直接勾选「自动重连」——只恢复上次运行中的转发，且按机器隔离，反向转发首次勾选会提示远端监听风险。
+
+从旧版本升级：旧版没有 `lastActive` 的「自动重连」配置会暂停，行上显示「需重新确认」；重新勾选后才会参与自动恢复（反向转发需重新确认远端监听）。
+
+<img src="docs/shots/port-forwards.png" alt="端口转发面板：本地/反向方向、自动重连勾选框与添加转发表单" width="900"/>
+
+### 与 Agent 一起修改和构建
+
+工具卡展示已应用改动、实际退出码和构建输出，编译诊断可跳转源码。编辑器保存会检测远端冲突、保留 CRLF，并保护保存期间继续输入的内容。
+
+<img src="https://raw.githubusercontent.com/flymysql/dsh-remote/main/docs/shots/workbench-applied-diff.png" alt="Agent 远程编辑成功后的已应用 diff、路径与增删行数" width="485"/>
+
+## 兼容与边界
+
+- 主要面向 **DSH Web 0.2.x**；0.2.2 需要 **Node.js ≥24.9**。旧版宿主回退、Desktop/TUI 与 Agent diff 差异见[上游兼容说明](https://github.com/flymysql/dsh-remote/blob/main/docs/reference.zh.md#dsh-版本兼容性)。
+- 原生面板与工具卡需要宿主提供 `ctx.dshGo` 桥接（dsh-Go App 宿主）。没有桥接时 `installNative` 的注入回调根本不跑，插件照常启动，只是没有面板与卡片。
+- 文件栏直接访问远端；镜像按需同步。草稿在当前页面内存，崩溃或强制退出仍可能丢失。
+- 不提供远端语言服务、扩展宿主或调试器。Agent 使用配置的 SSH 身份执行命令，请只配置可信主机。
+
+## 文档与社区
+
+上游文档（工具与配置参考、排障、升级指南等，对本 fork 同样适用）：
+
+[完整工具与配置参考](https://github.com/flymysql/dsh-remote/blob/main/docs/reference.zh.md) · [排障](https://github.com/flymysql/dsh-remote/blob/main/docs/troubleshooting.md) · [自更新修复](https://github.com/flymysql/dsh-remote/blob/main/docs/self-heal.md) · [升级指南](https://github.com/flymysql/dsh-remote/blob/main/docs/migration-1.0.md) · [更新记录](https://github.com/flymysql/dsh-remote/blob/main/CHANGELOG.md)
+
+本 fork 的改动说明：[DSHGO.md](./DSHGO.md) · [反馈问题](https://github.com/mist-rill/dsh-remote-dshgo/issues)
+
+由 [@flymysql](https://github.com/flymysql) 与社区共同维护 · fork 由 [mist-rill](https://github.com/mist-rill) 维护 · [MIT](./LICENSE)
+
+### 贡献者与致谢
+
+感谢每一位让这个项目更好的朋友（头像可点进主页；按提交数排序，机器人不计）：
+
+<p align="left">
+  <a href="https://github.com/flymysql"><img src="https://avatars.githubusercontent.com/u/37113068?s=80&v=4" width="40" height="40" alt="@flymysql" title="@flymysql" /></a>
+  <a href="https://github.com/baiseraku"><img src="https://avatars.githubusercontent.com/u/139727690?s=80&v=4" width="40" height="40" alt="@baiseraku" title="@baiseraku" /></a>
+  <a href="https://github.com/glzhangzhi"><img src="https://avatars.githubusercontent.com/u/36995275?s=80&v=4" width="40" height="40" alt="@glzhangzhi" title="@glzhangzhi" /></a>
+  <a href="https://github.com/hjwsm1989"><img src="https://avatars.githubusercontent.com/u/1067541?s=80&v=4" width="40" height="40" alt="@hjwsm1989" title="@hjwsm1989" /></a>
+  <a href="https://github.com/j10ha0"><img src="https://avatars.githubusercontent.com/u/72346906?s=80&v=4" width="40" height="40" alt="@j10ha0" title="@j10ha0" /></a>
+  <a href="https://github.com/FoolishWiser"><img src="https://avatars.githubusercontent.com/u/104308087?s=80&v=4" width="40" height="40" alt="@FoolishWiser" title="@FoolishWiser" /></a>
+  <a href="https://github.com/kakaa-nju"><img src="https://avatars.githubusercontent.com/u/79886619?s=80&v=4" width="40" height="40" alt="@kakaa-nju" title="@kakaa-nju" /></a>
+  <a href="https://github.com/4FMTWRV"><img src="https://avatars.githubusercontent.com/u/190457700?s=80&v=4" width="40" height="40" alt="@4FMTWRV" title="@4FMTWRV" /></a>
+  <a href="https://github.com/dahaipeng"><img src="https://avatars.githubusercontent.com/u/25660610?s=80&v=4" width="40" height="40" alt="@dahaipeng" title="@dahaipeng" /></a>
+  <a href="https://github.com/davidlin2k"><img src="https://avatars.githubusercontent.com/u/17074619?s=80&v=4" width="40" height="40" alt="@davidlin2k" title="@davidlin2k" /></a>
+  <a href="https://github.com/FlintyLemming"><img src="https://avatars.githubusercontent.com/u/19165511?s=80&v=4" width="40" height="40" alt="@FlintyLemming" title="@FlintyLemming" /></a>
+  <a href="https://github.com/GDWhisper"><img src="https://avatars.githubusercontent.com/u/129148123?s=80&v=4" width="40" height="40" alt="@GDWhisper" title="@GDWhisper" /></a>
+  <a href="https://github.com/YiHui-Liu"><img src="https://avatars.githubusercontent.com/u/30190271?s=80&v=4" width="40" height="40" alt="@YiHui-Liu" title="@YiHui-Liu" /></a>
+  <a href="https://github.com/Minggle"><img src="https://avatars.githubusercontent.com/u/35053182?s=80&v=4" width="40" height="40" alt="@Minggle" title="@Minggle" /></a>
+  <a href="https://github.com/nekomona"><img src="https://avatars.githubusercontent.com/u/25474483?s=80&v=4" width="40" height="40" alt="@nekomona" title="@nekomona" /></a>
+  <a href="https://github.com/shis23"><img src="https://avatars.githubusercontent.com/u/189869650?s=80&v=4" width="40" height="40" alt="@shis23" title="@shis23" /></a>
+</p>
+
+<details>
+<summary>贡献记录与早期贡献者</summary>
+
+近期的亮点贡献（欢迎随时加入这个名单）：
+
+| 贡献者 | 做了什么 |
+| --- | --- |
+| [@baiseraku](https://github.com/baiseraku) | 整个 dsh-tui 适配层（[#92](https://github.com/flymysql/dsh-remote/pull/92)）+ 底栏机器名修正（[#98](https://github.com/flymysql/dsh-remote/pull/98)） |
+| [@hjwsm1989](https://github.com/hjwsm1989) | 远程 .md 渲染连环两道：memo 守卫（[#102](https://github.com/flymysql/dsh-remote/pull/102)）+ labels 契约（[#107](https://github.com/flymysql/dsh-remote/pull/107)） |
+| [@shis23](https://github.com/shis23) | rw_sync 路径映射纠偏 + SFTP 超时韧性（[#105](https://github.com/flymysql/dsh-remote/pull/105)） |
+| [@davidlin2k](https://github.com/davidlin2k) | 无凭据机器走用户自有 ssh（[#100](https://github.com/flymysql/dsh-remote/pull/100)） |
+| [@GDWhisper](https://github.com/GDWhisper) | 目录补全逐字符重连修复（[#42](https://github.com/flymysql/dsh-remote/pull/42)，issue #41） |
+| [@glzhangzhi](https://github.com/glzhangzhi) | 多远端会话的连接池隔离（issue #25 的主体修复） |
+
+早期已合并 PR 的贡献者（考古名单）：
+
+
+
+[@dahaipeng](https://github.com/dahaipeng) (#31) ·
+[@YiHui-Liu](https://github.com/YiHui-Liu) (#28) ·
+[@nekomona](https://github.com/nekomona) (#24) ·
+[@zhz1667](https://github.com/zhz1667) (#43) ·
+[FoolishWiser](https://github.com/FoolishWiser) (#17) ·
+[@jace1cch](https://github.com/jace1cch) (#16) ·
+[@Minggle](https://github.com/Minggle) (#10) ·
+[4FMTWRV](https://github.com/4FMTWRV) (#6) ·
+[glzhangzhi](https://github.com/glzhangzhi)（per-session SSH 连接池修复）
+
+> 名单随版本更新；头像墙之外的每一份 issue 报告、复现步骤、根因线索同样珍贵——
+> 本仓库近半修复的起点都是一条写清楚的 issue。
+
+</details>

@@ -1,76 +1,62 @@
-**English** · [中文](./README.md)
+**English** · [中文](https://github.com/mist-rill/dsh-remote-dshgo/blob/main/README.md)
 
 # @mist-rill/dsh-remote-dshgo
 
-> **A dsh-Go fork of dsh-remote** — based on [dsh-remote](https://github.com/flymysql/dsh-remote) (MIT, by flymysql), this branch adds a **dsh-Go native UI**: four phone panels (SSH Remote / Hosts / Current host / Remote files) plus a composer status strip, so you can add hosts, test connections and browse remote directories inside the dsh-Go app. The web half is upstream, untouched. Change notice: [DSHGO.md](./DSHGO.md).
+> **The dsh-Go native build**: four panels and one status strip inside the phone app, plus a native
+> tool card on all **21 `rw_*` tools**. Usage and the full change notice live in [DSHGO.md](./DSHGO.md).
+> The web half is upstream and untouched.
+>
+> A fork of [flymysql/dsh-remote](https://github.com/flymysql/dsh-remote) (MIT, Copyright © flymysql);
+> the original `LICENSE` and copyright notice are kept as MIT requires.
+
+[![npm version](https://img.shields.io/npm/v/@mist-rill/dsh-remote-dshgo)](https://www.npmjs.com/package/@mist-rill/dsh-remote-dshgo)
+[![downloads](https://img.shields.io/npm/dw/@mist-rill/dsh-remote-dshgo)](https://www.npmjs.com/package/@mist-rill/dsh-remote-dshgo)
+[![license](https://img.shields.io/github/license/mist-rill/dsh-remote-dshgo)](https://github.com/mist-rill/dsh-remote-dshgo/blob/main/LICENSE)
+[![dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-7a3ef3)](https://github.com/topics/dsh-plugin)
+
+Fork maintained by [mist-rill](https://github.com/mist-rill) · upstream: [flymysql/dsh-remote](https://github.com/flymysql/dsh-remote) ([homepage](https://flymysql.github.io/dsh-remote/) · [discussions](https://github.com/flymysql/dsh-remote/discussions))
+
+## What this fork adds
+
+| Capability | Upstream 1.5.0 | This package 1.6.0-dshgo.1 |
+| --- | --- | --- |
+| Native app panels | — | 4 (hosts / current host / machine detail / remote browser) |
+| Composer status strip | — | 1 (connection state, current host, platform) |
+| Native cards on `rw_*` tools | — | all 21 tools emit `meta["dsh-go/view"]` |
+| Web half | full | identical to upstream, not one line changed |
+
+Cards are drawn with the conservative v1 component set (tool cards have no `caps` and no v2) and every
+one goes through a degrade wrapper: a throwing builder, an empty result, or a view over 8 KiB falls back
+to the app's generic tool row. **A card can never fail the tool call itself.**
 
 ## Install
 
 ```bash
-# From npm (recommended)
 dsh plugin --profile web add @mist-rill/dsh-remote-dshgo
-
-# Or from GitHub Release
-dsh plugin --profile web add https://github.com/mist-rill/dsh-remote-dshgo/releases/download/v1.5.0-dshgo.1/dsh-remote-1.5.0-dshgo.1.tgz
 ```
 
-Restart the DSH engine and refresh the page / relaunch the app after install or upgrade.
+Restart DSH Web and refresh after installing; panels and cards reach the phone app when its host restarts.
 
-> The dsh-Go protocol forbids plugins from collecting passwords ("No password mode"), so the
-> native panels have no password field. Save passwords in the Web dsh-remote panel, or use a
-> private key / `~/.ssh/config`.
+To keep the native half off (web/desktop only):
 
-## Web features (same as upstream)
+```yaml
+dsh-remote:
+  native: false
+```
 
-Turn SSH hosts into everyday development workspaces in [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): manage projects across hosts, browse and edit remote files, search names and contents, use terminals, inspect Git diffs and open local/reverse port tunnels. Agents read and write files, run commands, build and test in their assigned remote workspace. Multiple workspaces can run independently in parallel.
-
-Web-side configuration lives in **Settings → Remote workspaces** (passwords are saved there); hosts in `~/.ssh/config` appear automatically.
-
-Full upstream docs: [flymysql/dsh-remote](https://github.com/flymysql/dsh-remote#readme).
-
-## Differences from upstream (MIT fork notice)
-
-- Added `lib/native.js`, `lib/native-views.js`, `DSHGO.md`;
-- `lib/main.js`: new `native` config flag and lazy native-layer wiring;
-- `package.json`: top-level `dshGo` manifest and `engines.dsh`;
-- Everything else matches upstream 1.5.0. Upstream copyright and LICENSE kept intact — thanks [@flymysql](https://github.com/flymysql).
-
-[MIT](./LICENSE) © flymysql (upstream) · mist-rill (dsh-Go port)
-
----
-
-<details>
-<summary>Upstream README (dsh-remote by flymysql)</summary>
-
-**English** · [中文](https://github.com/flymysql/dsh-remote/blob/main/README.md)
-
-# dsh-remote
-
-[![npm version](https://img.shields.io/npm/v/dsh-remote)](https://www.npmjs.com/package/dsh-remote)
-[![downloads](https://img.shields.io/npm/dw/dsh-remote)](https://www.npmjs.com/package/dsh-remote)
-[![downloads](https://img.shields.io/npm/dm/dsh-remote)](https://www.npmjs.com/package/dsh-remote)
-[![license](https://img.shields.io/github/license/flymysql/dsh-remote)](https://github.com/flymysql/dsh-remote/blob/main/LICENSE)
-[![dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-7a3ef3)](https://github.com/topics/dsh-plugin)
-
-Maintained by [@flymysql](https://github.com/flymysql) · [Homepage](https://flymysql.github.io/dsh-remote/) · [Usage stats](https://flymysql.github.io/dsh-remote/stats/) · [Blog](https://gitpull.cn) · [Discussions](https://github.com/flymysql/dsh-remote/discussions) · [Issues](https://github.com/flymysql/dsh-remote/issues) · [中文说明](https://github.com/flymysql/dsh-remote/blob/main/README.md)
-
-![dsh-remote — remote projects, complete context](https://raw.githubusercontent.com/flymysql/dsh-remote/main/docs/shots/workspace-overview.png)
+## Upstream content
 
 Turn SSH hosts into everyday development workspaces in [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): manage projects across hosts, browse and edit remote files, search names and contents, use terminals, inspect Git diffs and open local/reverse port tunnels. Agents read and write files, run commands, build and test in their assigned remote workspace. Multiple workspaces can run independently in parallel.
 
 Use the normal layout or choose the optional **three-column IDE layout** to view remote files, the editor and the native Agent conversation side by side. Switching layouts retains tasks and unsaved edits.
 
+![dsh-remote — remote projects, complete context](https://raw.githubusercontent.com/flymysql/dsh-remote/main/docs/shots/workspace-overview.png)
+
 <img src="https://raw.githubusercontent.com/flymysql/dsh-remote/main/docs/shots/workbench-ide.png" alt="DSH remote IDE with file tree, native code editor and agent conversation" width="1200"/>
 
-[1.5.0 release notes](https://github.com/flymysql/dsh-remote/blob/main/docs/release/1.5.0.md): attach tunnels self-heal after link flaps, downloads can land on the machine running the browser, 6x faster commands on high-RTT links, a plain-login terminal mode for bastion gateways.
+[Upstream 1.5.0 release notes](https://github.com/flymysql/dsh-remote/blob/main/docs/release/1.5.0.md): attach tunnels self-heal after link flaps, downloads can land on the machine running the browser, 6x faster commands on high-RTT links, a plain-login terminal mode for bastion gateways.
 
-## Install
-
-```bash
-dsh plugin --profile web add dsh-remote
-```
-
-After installation or an upgrade, restart DSH Web and refresh the page. Check automatic-update status under Settings → Remote workspaces → Preferences.
+Check automatic-update status under Settings → Remote workspaces → Preferences.
 
 ## Start in 3 steps
 
@@ -122,17 +108,20 @@ Tool cards show applied changes, actual exit codes and build output, with compil
 
 ## Compatibility and limits
 
-- Primarily targets **DSH Web 0.2.x**; 0.2.2 needs **Node.js ≥24.9**. See the [compatibility reference](https://github.com/flymysql/dsh-remote/blob/main/docs/reference.en.md#dsh-version-compatibility) for older-host fallbacks, Desktop/TUI and agent-diff differences.
+- Primarily targets **DSH Web 0.2.x**; 0.2.2 needs **Node.js ≥24.9**. See the [upstream compatibility reference](https://github.com/flymysql/dsh-remote/blob/main/docs/reference.en.md#dsh-version-compatibility) for older-host fallbacks, Desktop/TUI and agent-diff differences.
+- Native panels and tool cards need the host to expose the `ctx.dshGo` bridge (a dsh-Go app host). Without the bridge the injected callback in `installNative` never runs: the plugin starts normally, it simply has no panels and no cards.
 - Files access the remote host directly; mirrors sync on demand. Drafts live in page memory and can be lost after a crash or forced exit.
 - No remote language server, extension host or debugger. The agent runs commands as your configured SSH user; configure trusted hosts only.
 
 ## Documentation and community
 
+Upstream docs (tool and configuration reference, troubleshooting, upgrade guide — they apply to this fork too):
+
 [Full tool and configuration reference](https://github.com/flymysql/dsh-remote/blob/main/docs/reference.en.md) · [Troubleshooting](https://github.com/flymysql/dsh-remote/blob/main/docs/troubleshooting.md) · [Self-update recovery](https://github.com/flymysql/dsh-remote/blob/main/docs/self-heal.md) · [Upgrade guide](https://github.com/flymysql/dsh-remote/blob/main/docs/migration-1.0.md) · [Changelog](https://github.com/flymysql/dsh-remote/blob/main/CHANGELOG.md)
 
-[Homepage](https://flymysql.github.io/dsh-remote/) · [Discussions](https://github.com/flymysql/dsh-remote/discussions) · [Report an issue](https://github.com/flymysql/dsh-remote/issues) · [Contributing](https://github.com/flymysql/dsh-remote/blob/main/CONTRIBUTING.md) · [Contributors and credits](#contributors-and-credits)
+Changes in this fork: [DSHGO.md](./DSHGO.md) · [Report an issue](https://github.com/mist-rill/dsh-remote-dshgo/issues)
 
-Maintained by [@flymysql](https://github.com/flymysql) and the community · [MIT](https://github.com/flymysql/dsh-remote/blob/main/LICENSE)
+Maintained by [@flymysql](https://github.com/flymysql) and the community · fork maintained by [mist-rill](https://github.com/mist-rill) · [MIT](./LICENSE)
 
 ### Contributors and credits
 
